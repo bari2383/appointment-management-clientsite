@@ -31,7 +31,12 @@ const ConsultationPage = async ({
 
     const doctors = doctorsResponse?.data || [];
     const specialties = specialtiesResponse?.data || [];
-    console.log(doctors)
+
+
+    const totalPages = Math.ceil((doctorsResponse.meta?.total || 1) / (doctorsResponse.meta?.limit || 1));
+
+
+
     return (
         <div className="container mx-auto px-4 py-10">
             <div className="space-y-8">
@@ -110,7 +115,7 @@ const ConsultationPage = async ({
                         {/* Pagination */}
                         <TablePagination
                             currentPage={doctorsResponse?.meta?.page || 1}
-                            totalPages={doctorsResponse?.meta?.totalPage || 1}
+                            totalPages={totalPages}
                         />
                     </div>
                 </div>

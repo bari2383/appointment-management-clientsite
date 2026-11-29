@@ -2,10 +2,11 @@
 import { IDoctor } from "./doctor.interface";
 import { IPatient } from "./patient.interface";
 import { IPrescription } from "./prescription.interface";
+import { IReview } from "./review.interface";
 import { ISchedule } from "./schedule.interface";
 
 export enum AppointmentStatus {
-    SCHEDULED = "SCHEDULE",
+    SCHEDULED = "SCHEDULED",
     INPROGRESS = "INPROGRESS",
     COMPLETED = "COMPLETED",
     CANCELED = "CANCELED",
@@ -30,6 +31,7 @@ export interface IAppointment {
     doctor?: IDoctor;
     schedule?: ISchedule;
     prescription?: IPrescription;
+    review?: IReview;
 }
 
 export interface IPayment {

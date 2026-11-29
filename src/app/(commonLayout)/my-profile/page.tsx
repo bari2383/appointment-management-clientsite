@@ -1,12 +1,22 @@
+import MyProfileContent from "@/components/moduels/Profile/MyProfileContent";
 import UnderConstructionPage from "@/components/shared/UnderConstruction";
+import { getUserInfo } from "@/services/auth/getUserInfo";
 
 
 
-const MyProfilePage = () => {
+const MyProfilePage = async () => {
+
+    const user = await getUserInfo();
+
+    console.log(user);
 
     return (
         <>
-            <UnderConstructionPage />
+            <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+
+                <MyProfileContent user={user} />
+
+            </main>
         </>
     );
 };

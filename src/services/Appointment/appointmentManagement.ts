@@ -165,3 +165,44 @@ export async function changeAppointmentStatus(
         };
     }
 }
+
+
+export async function updateAppointmentVideoLink(
+    appointmentId: string,
+    videoLink: string
+) {
+    try {
+        const response = await serverFetch.patch(`/appointment/meet-link/${appointmentId}`,
+            {
+                body: JSON.stringify({ videoLink }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            }
+        );
+
+        const result = await response.json();
+
+        if (result.success) {
+            revalidateTag('my-appointments', { expire: 0 });
+            revalidateTag('appointments-list', { expire: 0 });
+            revalidateTag(`appointment-${appointmentId}`, { expire: 0 });
+
+            revalidateTag('patient-dashboard-meta', { expire: 0 });
+            revalidateTag('dashboard-meta', { expire: 0 });
+        }
+
+        return result;
+
+    } catch (error: any) {
+        console.error("Error updating appointment video link:", error);
+
+        return {
+            success: false,
+            message:
+                process.env.NODE_ENV === "development"
+                    ? error.message
+                    : "Failed to update appointment video link",
+        };
+    }
+}

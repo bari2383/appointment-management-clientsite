@@ -9,46 +9,169 @@ import { verifyAccessToken } from "@/lib/jwtHandlers";
 import { parse } from "cookie";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// export async function updateMyProfile(formData: FormData) {
+//     try {
+//         // Create a new FormData with the data property
+//         const uploadFormData = new FormData();
+
+//         // Get all form fields except the file
+//         const data: any = {};
+//         formData.forEach((value, key) => {
+//             if (key !== 'file' && value) {
+//                 data[key] = value;
+//             }
+//         });
+
+//         // Add the data as JSON string
+//         uploadFormData.append('data', JSON.stringify(data));
+
+//         // Add the file if it exists
+//         const file = formData.get('file');
+//         if (file && file instanceof File && file.size > 0) {
+//             uploadFormData.append('file', file);
+//         }
+
+//         const response = await serverFetch.patch(`/user/update-my-profile`, {
+//             body: uploadFormData,
+//         });
+
+//         const result = await response.json();
+
+//         revalidateTag("user-info", { expire: 0 });
+//         return result;
+//     } catch (error: any) {
+//         console.log(error);
+//         return {
+//             success: false,
+//             message: `${process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'}`
+//         };
+//     }
+// }
+
+// Reset Password
+
+
 export async function updateMyProfile(formData: FormData) {
     try {
-        // Create a new FormData with the data property
         const uploadFormData = new FormData();
 
-        // Get all form fields except the file
-        const data: any = {};
+        const data: Record<string, string | number | null> = {};
+
+        const allowedFields = [
+            "name",
+            "contactNumber",
+            "address",
+            "registrationNumber",
+            "experience",
+            "gender",
+            "appointmentFee",
+            "qualification",
+            "currentWorkingPlace",
+            "designation",
+        ];
+
+        const numberFields = [
+            "experience",
+            "appointmentFee",
+        ];
+
+        const nullableFields = [
+            "address",
+            "contactNumber",
+        ];
+
+        // Process profile fields
         formData.forEach((value, key) => {
-            if (key !== 'file' && value) {
-                data[key] = value;
+            if (
+                key === "file" ||
+                typeof value !== "string" ||
+                !allowedFields.includes(key)
+            ) {
+                return;
             }
+
+            const trimmedValue = value.trim();
+
+            // Convert numeric fields
+            if (numberFields.includes(key)) {
+                const numericValue = Number(trimmedValue);
+
+                if (
+                    trimmedValue === "" ||
+                    !Number.isFinite(numericValue) ||
+                    numericValue < 0
+                ) {
+                    throw new Error(`Invalid ${key}`);
+                }
+
+                if (
+                    key === "experience" &&
+                    !Number.isInteger(numericValue)
+                ) {
+                    throw new Error(
+                        "Experience must be a whole number"
+                    );
+                }
+
+                data[key] = numericValue;
+
+                return;
+            }
+
+            // Handle nullable fields
+            if (nullableFields.includes(key)) {
+                data[key] = trimmedValue || null;
+
+                return;
+            }
+
+            data[key] = trimmedValue;
         });
 
-        // Add the data as JSON string
-        uploadFormData.append('data', JSON.stringify(data));
+        // Add JSON data
+        uploadFormData.append(
+            "data",
+            JSON.stringify(data)
+        );
 
-        // Add the file if it exists
-        const file = formData.get('file');
-        if (file && file instanceof File && file.size > 0) {
-            uploadFormData.append('file', file);
+        // Add profile photo
+        const file = formData.get("file");
+
+        if (file instanceof File && file.size > 0) {
+            uploadFormData.append("file", file);
         }
 
-        const response = await serverFetch.patch(`/user/update-my-profile`, {
-            body: uploadFormData,
-        });
+        // Update profile
+        const response = await serverFetch.patch(
+            "/users/update-my-profile",
+            {
+                body: uploadFormData,
+            }
+        );
 
         const result = await response.json();
 
-        revalidateTag("user-info", { expire: 0 });
+        // Revalidate only after successful update
+        if (response.ok && result.success) {
+            revalidateTag("user-info", { expire: 0 });
+        }
+
         return result;
+
     } catch (error: any) {
-        console.log(error);
+        console.error("Update profile error:", error);
+
         return {
             success: false,
-            message: `${process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'}`
+            message:
+                process.env.NODE_ENV === "development"
+                    ? error.message
+                    : "Something went wrong",
         };
     }
 }
 
-// Reset Password
+
 export async function resetPassword(_prevState: any, formData: FormData) {
     const isEmailReset = formData.get("isEmailReset") === "true";
     const email = formData.get("email") as string;

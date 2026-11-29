@@ -38,7 +38,7 @@ export default function DoctorAppointmentDetailDialog({
 
   const { patient, schedule, status, paymentStatus, prescription } = appointment;
 
-  const isCompleted = status === "Completed";
+  const isCompleted = status === "COMPLETED";
   const hasPrescription = !!prescription;
   const canWritePrescription = isCompleted && !hasPrescription;
 
@@ -157,7 +157,7 @@ export default function DoctorAppointmentDetailDialog({
                     : "N/A"}
                 </p>
               </div>
-              {status === "SCHEDULE" && schedule?.startDateTime && (
+              {status === "SCHEDULED" && schedule?.startDateTime && (
                 <div className="col-span-2 pt-2 border-t">
                   <p className="text-muted-foreground mb-2">
                     Time Until Appointment
@@ -173,11 +173,11 @@ export default function DoctorAppointmentDetailDialog({
                   <Badge
                     variant="outline"
                     className={
-                      status === "Completed"
+                      status === "COMPLETED"
                         ? "border-green-500 text-green-700 bg-green-50"
-                        : status === "InProgress"
+                        : status === "INPROGRESS"
                           ? "border-blue-500 text-blue-700 bg-blue-50"
-                          : status === "SCHEDULE"
+                          : status === "SCHEDULED"
                             ? "border-purple-500 text-purple-700 bg-purple-50"
                             : "border-red-500 text-red-700 bg-red-50"
                     }
@@ -205,7 +205,7 @@ export default function DoctorAppointmentDetailDialog({
           <div className="border rounded-lg p-4">
             <h3 className="font-semibold text-lg mb-3">Prescription</h3>
 
-            {status === "Cancelled" && (
+            {status === "CANCELED" && (
               <div className="text-sm text-muted-foreground p-4 bg-red-50 border border-red-200 rounded-md">
                 <p className="text-red-800">
                   ⚠️ This appointment has been canceled. No prescription can be
@@ -214,7 +214,7 @@ export default function DoctorAppointmentDetailDialog({
               </div>
             )}
 
-            {!isCompleted && status !== "Cancelled" && (
+            {!isCompleted && status !== "CANCELED" && (
               <div className="text-sm text-muted-foreground p-4 bg-muted/50 rounded-md">
                 <p>
                   You can write a prescription once the appointment is marked as{" "}
