@@ -206,3 +206,27 @@ export async function updateAppointmentVideoLink(
         };
     }
 }
+
+
+export async function getVideoCallLink(appointmentId: string) {
+    try {
+        const response = await serverFetch.get(`/appointment/${appointmentId}/join`);
+        const result = await response.json();
+        if (result.success) {
+            revalidateTag('my-appointments', { expire: 0 });
+            revalidateTag(`appointment-${appointmentId}`, { expire: 0 });
+        }
+        return result;
+    } catch (error: any) {
+        console.error("Error getting video call link:", error);
+        return {
+            success: false,
+            message:
+                process.env.NODE_ENV === "development"
+                    ? error.message
+                    : "Failed to join the video call",
+        };
+    }
+}
+
+

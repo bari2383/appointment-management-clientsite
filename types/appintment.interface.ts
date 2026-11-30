@@ -6,7 +6,7 @@ import { IReview } from "./review.interface";
 import { ISchedule } from "./schedule.interface";
 
 export enum AppointmentStatus {
-    SCHEDULED = "SCHEDULED",
+    SCHEDULE = "SCHEDULE",
     INPROGRESS = "INPROGRESS",
     COMPLETED = "COMPLETED",
     CANCELED = "CANCELED",

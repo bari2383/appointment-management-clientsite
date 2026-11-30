@@ -157,7 +157,7 @@ export default function DoctorAppointmentDetailDialog({
                     : "N/A"}
                 </p>
               </div>
-              {status === "SCHEDULED" && schedule?.startDateTime && (
+              {status === "SCHEDULE" && schedule?.startDateTime && (
                 <div className="col-span-2 pt-2 border-t">
                   <p className="text-muted-foreground mb-2">
                     Time Until Appointment
@@ -177,7 +177,7 @@ export default function DoctorAppointmentDetailDialog({
                         ? "border-green-500 text-green-700 bg-green-50"
                         : status === "INPROGRESS"
                           ? "border-blue-500 text-blue-700 bg-blue-50"
-                          : status === "SCHEDULED"
+                          : status === "SCHEDULE"
                             ? "border-purple-500 text-purple-700 bg-purple-50"
                             : "border-red-500 text-red-700 bg-red-50"
                     }

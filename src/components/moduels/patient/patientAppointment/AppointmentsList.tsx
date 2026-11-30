@@ -26,15 +26,14 @@ import { toast } from "sonner";
 import AppointmentCountdown from "./AppointmentCountdown";
 import { AppointmentStatus, IAppointment, PaymentStatus } from "../../../../../types/appintment.interface";
 import { initiatePayment } from "@/services/Payment/paymentManagement";
+import JoinCallButton from "./JoinCallButton";
 
 interface AppointmentsListProps {
   appointments: IAppointment[];
 }
 
 const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
-  const [processingPaymentId, setProcessingPaymentId] = useState<string | null>(
-    null
-  );
+  const [processingPaymentId, setProcessingPaymentId] = useState<string | null>(null);
 
   const handlePayNow = async (appointmentId: string) => {
     setProcessingPaymentId(appointmentId);
@@ -65,9 +64,9 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
       AppointmentStatus,
       { variant: any; label: string; className?: string }
     > = {
-      [AppointmentStatus.SCHEDULED]: {
+      [AppointmentStatus.SCHEDULE]: {
         variant: "default",
-        label: "Scheduled",
+        label: "Schedule",
         className:
           "gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide shadow-none border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50 before:size-1.5 before:rounded-full before:content-[''] before:bg-blue-500",
       },
@@ -91,7 +90,13 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
       },
     };
 
-    const config = statusConfig[status];
+    // অচেনা স্ট্যাটাস এলে যেন পেজ ক্র্যাশ না করে, তাই fallback ব্যাজ
+    const config = statusConfig[status] ?? {
+      variant: "outline",
+      label: String(status ?? "Unknown"),
+      className:
+        "gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide shadow-none border-slate-200 bg-slate-50 text-slate-700",
+    };
     return (
       <Badge variant={config.variant} className={config.className}>
         {config.label}
@@ -122,7 +127,7 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
 
   if (appointments.length === 0) {
     return (
-      <Card className="gap-0 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 py-0 shadow-none animate-in fade-in zoom-in-95 [animation-duration:500ms] motion-reduce:animate-none">
+      <Card className="gap-0 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 py-0 shadow-none animate-in fade-in zoom-in-95 animation-duration-[500ms] motion-reduce:animate-none">
         <CardContent className="flex flex-col items-center justify-center px-6 py-16 sm:py-20">
           <Calendar className="mb-5 size-14 rounded-2xl border border-slate-200 bg-white p-3.5 text-blue-500 shadow-sm" />
           <h3 className="mb-1.5 text-lg font-semibold tracking-tight text-slate-900">No Appointments Yet</h3>
@@ -137,12 +142,13 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
       </Card>
     );
   }
+  
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 [&>*:nth-child(2)]:[animation-delay:80ms] [&>*:nth-child(3)]:[animation-delay:160ms] [&>*:nth-child(4)]:[animation-delay:240ms] [&>*:nth-child(5)]:[animation-delay:320ms] [&>*:nth-child(6)]:[animation-delay:400ms]">
       {appointments.map((appointment) => (
         <Card
           key={appointment.id}
-          className="group relative gap-0 overflow-hidden rounded-2xl border border-slate-200 bg-white py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_20px_44px_-14px_rgba(37,99,235,0.30)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-blue-500 before:transition-transform before:duration-500 hover:before:scale-x-100 animate-in fade-in slide-in-from-bottom-3 [animation-duration:500ms] fill-mode-backwards motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="group relative gap-0 overflow-hidden rounded-2xl border border-slate-200 bg-white py-0 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_20px_44px_-14px_rgba(37,99,235,0.30)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-blue-500 before:transition-transform before:duration-500 hover:before:scale-x-100 animate-in fade-in slide-in-from-bottom-3 animation-duration-[500ms] fill-mode-backwards motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <CardContent className="space-y-4 p-5">
             {/* Status and Review Badge */}
@@ -169,13 +175,13 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
             <div>
               <div className="flex items-center gap-4">
                 <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-blue-100 bg-blue-50 shadow-sm ring-4 ring-white transition-all duration-300 group-hover:border-blue-300 group-hover:bg-blue-100/70 group-hover:shadow-md">
-                  <Avatar className="size-full !rounded-none">
+                  <Avatar className="size-full rounded-none!">
                     <AvatarImage
                       src={appointment.doctor?.profilePhoto || ""}
                       alt={appointment.doctor?.name || "Doctor"}
                       className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
                     />
-                    <AvatarFallback className="!rounded-none bg-blue-50 text-xl font-semibold text-blue-600">
+                    <AvatarFallback className="rounded-none! bg-blue-50 text-xl font-semibold text-blue-600">
                       {getInitials(appointment.doctor?.name || "Doctor")}
                     </AvatarFallback>
                   </Avatar>
@@ -237,7 +243,7 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
                     )}
                   </span>
                 </div>
-                {appointment.status === AppointmentStatus.SCHEDULED &&
+                {appointment.status === AppointmentStatus.SCHEDULE &&
                   appointment.schedule.startDateTime && (
                     <div className="border-t border-slate-200 pt-3 transition-colors duration-300 group-hover:border-blue-200">
                       <AppointmentCountdown
@@ -268,6 +274,17 @@ const AppointmentsList = ({ appointments }: AppointmentsListProps) => {
                   View Details
                 </Link>
               </Button>
+              {appointment.schedule &&
+                appointment.paymentStatus === PaymentStatus.PAID &&
+                appointment.status !== AppointmentStatus.COMPLETED &&
+                appointment.status !== AppointmentStatus.CANCELED && (
+                  <JoinCallButton
+                    appointmentId={appointment.id}
+                    startDateTime={appointment.schedule.startDateTime}
+                    endDateTime={appointment.schedule.endDateTime}
+                    className="h-9 flex-1 px-3 text-xs font-medium sm:text-sm"
+                  />
+                )}
               {appointment.paymentStatus === PaymentStatus.UNPAID &&
                 appointment.status !== AppointmentStatus.CANCELED && (
                   <Button
