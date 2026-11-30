@@ -157,7 +157,7 @@ export default function ChangeAppointmentStatusDialog({
       open={isOpen}
       onOpenChange={(open) => !open && handleClose()}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[24px] border border-slate-200 bg-white p-0 shadow-[0_32px_100px_-30px_rgba(15,23,42,0.4)] sm:max-w-[500px] [&>button]:right-5 [&>button]:top-5 [&>button]:text-white [&>button]:opacity-70 [&>button]:hover:opacity-100">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[24px] border border-slate-200 bg-white p-0 shadow-[0_32px_100px_-30px_rgba(15,23,42,0.4)] sm:max-w-125 [&>button]:right-5 [&>button]:top-5 [&>button]:text-white [&>button]:opacity-70 [&>button]:hover:opacity-100">
 
         <DialogHeader className="relative isolate overflow-hidden bg-[#101C30] px-6 pb-7 pt-7 text-left sm:px-7">
           <div className="pointer-events-none absolute -right-14 -top-24 size-56 rounded-full border border-white/10" />
@@ -194,7 +194,7 @@ export default function ChangeAppointmentStatusDialog({
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_3px_14px_-9px_rgba(15,23,42,0.16)]">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+              <Label className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
                 Current Status
               </Label>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
@@ -226,11 +226,11 @@ export default function ChangeAppointmentStatusDialog({
           </div>
 
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-slate-200" />
+            <div className="h-px flex-1 bg-linear-to-r from-transparent to-slate-200" />
             <div className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm">
               <ArrowDown className="size-4" strokeWidth={1.8} />
             </div>
-            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-slate-200" />
+            <div className="h-px flex-1 bg-linear-to-l from-transparent to-slate-200" />
           </div>
 
           <div className="space-y-3">
@@ -291,7 +291,7 @@ export default function ChangeAppointmentStatusDialog({
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_3px_14px_-9px_rgba(15,23,42,0.16)]">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
                 Status Preview
               </p>
               <span className="text-[10px] font-medium text-slate-400">

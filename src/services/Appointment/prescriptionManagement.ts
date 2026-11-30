@@ -34,7 +34,7 @@ export async function createPrescription(data: IPrescriptionFormData) {
 export async function getMyPrescriptions(queryString?: string) {
     try {
         const response = await serverFetch.get(
-            `/prescription/my-prescription${queryString ? `?${queryString}` : ""}`
+            `/prescription${queryString ? `?${queryString}` : ""}`
             , {
                 next: {
                     tags: ["my-prescriptions"],
