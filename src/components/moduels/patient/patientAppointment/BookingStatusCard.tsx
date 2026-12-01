@@ -54,8 +54,8 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
 
     const remainingTime =
         deadlineTime !== null &&
-        Number.isFinite(deadlineTime) &&
-        now !== null
+            Number.isFinite(deadlineTime) &&
+            now !== null
             ? Math.max(0, deadlineTime - now)
             : null;
 
@@ -137,86 +137,67 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
-                <div className="flex items-center gap-3.5">
+            <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 sm:p-5">
+                {/* Header Information */}
+                <div className="flex min-w-0 flex-2 items-center gap-3">
                     <div
-                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${
-                            isBlocked || !canBook
+                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${isBlocked || !canBook
                                 ? "bg-red-50 text-red-600"
                                 : isPending
                                     ? "bg-amber-50 text-amber-600"
                                     : "bg-blue-50 text-blue-600"
-                        }`}
+                            }`}
                     >
-                        <StatusIcon className="size-6" />
+                        <StatusIcon className="size-6" strokeWidth={1.8} />
                     </div>
 
-                    <div>
-                        <h2 className="text-lg font-semibold tracking-tight text-slate-900">
-                            Booking Overview
-                        </h2>
-                        <p className="mt-0.5 text-sm text-slate-500">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+                                Booking Overview
+                            </h2>
+
+                            <span
+                                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${statusClass}`}
+                            >
+                                <span className="size-1.5 rounded-full bg-current" />
+                                {statusLabel}
+                            </span>
+                        </div>
+
+                        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                             Monitor your appointment booking eligibility
                         </p>
                     </div>
                 </div>
 
-                <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${statusClass}`}
-                >
-                    <span className="size-1.5 rounded-full bg-current" />
-                    {statusLabel}
-                </span>
-            </div>
+                {/* Available Bookings */}
+                <div className="min-w-32 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                    <p className="text-xs font-medium text-slate-500">
+                        Available Bookings
+                    </p>
 
-            <div className="space-y-5 p-5 sm:p-6">
-
-                {/* Statistics */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                        <p className="text-xs font-medium text-slate-500">
-                            Incomplete Bookings
-                        </p>
-
-                        <p
-                            className={`mt-2 text-2xl font-bold tabular-nums ${
-                                isBlocked
-                                    ? "text-red-600"
-                                    : "text-slate-900"
-                            }`}
-                        >
-                            {failedAttempts}
-                            <span className="ml-1 text-sm font-medium text-slate-400">
-                                / {MAX_ATTEMPTS}
-                            </span>
-                        </p>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                        <p className="text-xs font-medium text-slate-500">
-                            Available Bookings
-                        </p>
-
-                        <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-                            {canBook ? availableSlots : 0}
-                        </p>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                        <p className="text-xs font-medium text-slate-500">
-                            Payment Time Limit
-                        </p>
-
-                        <p className="mt-2 text-2xl font-bold text-slate-900">
-                            {status.paymentTimeoutMinutes}
-                            <span className="ml-1 text-sm font-medium text-slate-400">
-                                min
-                            </span>
-                        </p>
-                    </div>
+                    <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                        {canBook ? availableSlots : 0}
+                    </p>
                 </div>
 
+                {/* Payment Time Limit */}
+                <div className="min-w-32 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                    <p className="text-xs font-medium text-slate-500">
+                        Payment Time Limit
+                    </p>
+
+                    <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                        {status.paymentTimeoutMinutes}
+                        <span className="ml-1 text-sm font-medium text-slate-400">
+                            min
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div className="space-y-5 p-5">
                 {/* Attempt Progress */}
                 <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-xs font-medium">
@@ -233,15 +214,14 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                         {Array.from({ length: MAX_ATTEMPTS }, (_, index) => (
                             <div
                                 key={index}
-                                className={`h-2 flex-1 rounded-full transition-colors duration-300 ${
-                                    index < failedAttempts
-                                        ? isBlocked
-                                            ? "bg-red-500"
-                                            : failedAttempts >= 3
-                                                ? "bg-amber-500"
-                                                : "bg-blue-500"
-                                        : "bg-slate-100"
-                                }`}
+                                className={`h-2 flex-1 rounded-full transition-colors duration-300 ${index < failedAttempts
+                                    ? isBlocked
+                                        ? "bg-red-500"
+                                        : failedAttempts >= 3
+                                            ? "bg-amber-500"
+                                            : "bg-blue-500"
+                                    : "bg-slate-100"
+                                    }`}
                             />
                         ))}
                     </div>
@@ -286,7 +266,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                         </div>
                     </div>
 
-                /* Pending Payment Warning */
+                    /* Pending Payment Warning */
                 ) : isPending ? (
                     <div className="flex flex-col justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
                         <div className="flex items-start gap-3">
@@ -302,20 +282,18 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-amber-700">
                                     {isExpired
                                         ? "Your payment deadline has ended. We are updating your appointment status."
-                                        : `You have ${unpaidCount} unpaid ${
-                                            unpaidCount === 1
-                                                ? "appointment"
-                                                : "appointments"
+                                        : `You have ${unpaidCount} unpaid ${unpaidCount === 1
+                                            ? "appointment"
+                                            : "appointments"
                                         }. Please complete your pending payments before they expire.`}
                                 </p>
 
                                 {/* Booking Availability Message */}
                                 <div
-                                    className={`mt-2.5 flex items-center gap-1.5 text-xs font-semibold ${
-                                        canBook
-                                            ? "text-emerald-700"
-                                            : "text-red-600"
-                                    }`}
+                                    className={`mt-2.5 flex items-center gap-1.5 text-xs font-semibold ${canBook
+                                        ? "text-emerald-700"
+                                        : "text-red-600"
+                                        }`}
                                 >
                                     {canBook ? (
                                         <>
@@ -363,14 +341,13 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                         </div>
                     </div>
 
-                /* General Booking Policy */
+                    /* General Booking Policy */
                 ) : (
                     <div
-                        className={`flex items-start gap-3 rounded-xl border p-4 ${
-                            failedAttempts >= 3 || !canBook
-                                ? "border-amber-200 bg-amber-50 text-amber-700"
-                                : "border-blue-100 bg-blue-50/60 text-blue-700"
-                        }`}
+                        className={`flex items-start gap-3 rounded-xl border p-4 ${failedAttempts >= 3 || !canBook
+                            ? "border-amber-200 bg-amber-50 text-amber-700"
+                            : "border-blue-100 bg-blue-50/60 text-blue-700"
+                            }`}
                     >
                         <Info className="mt-0.5 size-5 shrink-0" />
 
