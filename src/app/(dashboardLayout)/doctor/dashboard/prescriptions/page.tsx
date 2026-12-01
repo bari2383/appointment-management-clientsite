@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { IAppointment } from "../../../../../../types/appintment.interface";
 import { IPrescription } from "../../../../../../types/prescription.interface";
 import DoctorPrescriptionsTable from "@/components/moduels/Doctor/DoctorPrescription/DoctorPrescriptionTable";
+import UnderConstructionPage from "@/components/shared/UnderConstruction";
 
 async function PrescriptionsContent() {
     // Get all doctor's appointments
@@ -32,6 +33,7 @@ export default async function DoctorPrescriptionsPage() {
                 <p className="text-muted-foreground mt-2">
                     View all prescriptions you have provided to patients
                 </p>
+                {/* <UnderConstructionPage/> */}
             </div>
 
             <Suspense fallback={<div>Loading prescriptions...</div>}>

@@ -1,6 +1,7 @@
 
 
 import PatientPrescriptionCards from "@/components/moduels/patient/MyPrescription/PatientPrescriptionCards";
+import UnderConstructionPage from "@/components/shared/UnderConstruction";
 import { getMyPrescriptions } from "@/services/Appointment/prescriptionManagement";
 import { FileText, ShieldCheck } from "lucide-react";
 
@@ -44,7 +45,7 @@ export default async function MyPrescriptionsPage() {
           </div>
         </div>
       </div>
-
+      {/* <UnderConstructionPage /> */}
       <PatientPrescriptionCards prescriptions={prescriptions} />
     </main>
   );

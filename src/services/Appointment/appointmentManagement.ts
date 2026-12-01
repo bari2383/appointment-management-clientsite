@@ -34,6 +34,15 @@ export async function createAppointment(data: IAppointmentFormData) {
     }
 };
 
+export const getBookingStatus = async () => {
+    const response = await serverFetch.get(
+        "/appointment/booking-status",
+        { cache: "no-store" }
+    );
+
+    return response.json();
+};
+
 export async function createAppointmentWithPayLater(data: IAppointmentFormData) {
     try {
         const response = await serverFetch.post("/appointment", {

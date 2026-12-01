@@ -42,7 +42,7 @@ const AppointmentDetails = ({ appointment }: AppointmentDetailProps) => {
 
   const isCompleted = appointment.status === AppointmentStatus.COMPLETED;
   const isCanceled = appointment.status === AppointmentStatus.CANCELED;
-  const isScheduled = appointment.status === AppointmentStatus.SCHEDULED;
+  const isScheduled = appointment.status === AppointmentStatus.SCHEDULE;
   const canReview =
     isCompleted &&
     !appointment.review &&
@@ -104,7 +104,7 @@ const AppointmentDetails = ({ appointment }: AppointmentDetailProps) => {
       AppointmentStatus,
       { variant: any; label: string; className?: string }
     > = {
-      [AppointmentStatus.SCHEDULED]: {
+      [AppointmentStatus.SCHEDULE]: {
         variant: "default",
         label: "Scheduled",
         className: "bg-blue-500 hover:bg-blue-600",
@@ -422,7 +422,7 @@ const AppointmentDetails = ({ appointment }: AppointmentDetailProps) => {
                     </div>
                   </div>
 
-                  {appointment.status === AppointmentStatus.SCHEDULED &&
+                  {appointment.status === AppointmentStatus.SCHEDULE &&
                     appointment.schedule.startDateTime && (
                       <>
                         <Separator className="bg-blue-200" />
