@@ -68,6 +68,8 @@ export async function updateMyProfile(formData: FormData) {
             "qualification",
             "currentWorkingPlace",
             "designation",
+            "specialties",
+            "removeSpecialties",
         ];
 
         const numberFields = [
@@ -172,11 +174,180 @@ export async function updateMyProfile(formData: FormData) {
 }
 
 
+export async function updateDoctor(id: string, formData: FormData) {
+    
+    let doctorDataUpdated = false;
+
+    try {
+        const payload: Record<
+            string,
+            string | number | string[]
+        > = {};
+
+        const allowedFields = [
+            "name",
+            "contactNumber",
+            "address",
+            "registrationNumber",
+            "experience",
+            "gender",
+            "appointmentFee",
+            "qualification",
+            "currentWorkingPlace",
+            "designation",
+        ];
+
+        const numberFields = [
+            "experience",
+            "appointmentFee",
+        ];
+
+        const arrayFields = [
+            "specialties",
+            "removeSpecialties",
+        ];
+
+        // Process doctor information
+        allowedFields.forEach((field) => {
+            const value = formData.get(field);
+
+            if (typeof value !== "string") return;
+
+            payload[field] = numberFields.includes(field)
+                ? Number(value)
+                : value.trim();
+        });
+
+        // Process specialty arrays
+        arrayFields.forEach((field) => {
+            const values = formData
+                .getAll(field)
+                .filter(
+                    (value): value is string =>
+                        typeof value === "string"
+                );
+
+            const specialtyIds = values.flatMap((value) => {
+                const trimmedValue = value.trim();
+
+                if (!trimmedValue) return [];
+
+                // Support JSON array format
+                if (trimmedValue.startsWith("[")) {
+                    const parsed: unknown = JSON.parse(trimmedValue);
+
+                    if (!Array.isArray(parsed)) {
+                        throw new Error(`Invalid ${field} format`);
+                    }
+
+                    return parsed
+                        .filter(
+                            (item): item is string =>
+                                typeof item === "string"
+                        )
+                        .map(item => item.trim())
+                        .filter(Boolean);
+                }
+
+                // Support individual specialty IDs
+                return [trimmedValue];
+            });
+
+            if (specialtyIds.length > 0) {
+                payload[field] = [...new Set(specialtyIds)];
+            }
+        });
+
+        // Update doctor information
+        if (Object.keys(payload).length > 0) {
+            const response = await serverFetch.patch(
+                `/doctor/${id}`,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                return {
+                    ...result,
+                    success: false,
+                };
+            }
+
+            doctorDataUpdated = true;
+
+            revalidateTag("doctors-list", { expire: 0 });
+            revalidateTag(`doctor-${id}`, { expire: 0 });
+            revalidateTag("doctors-page-1", { expire: 0 });
+            revalidateTag("doctors-search-all", { expire: 0 });
+            revalidateTag("admin-dashboard-meta", { expire: 0 });
+            revalidateTag("doctor-dashboard-meta", { expire: 0 });
+            revalidateTag("user-info", { expire: 0 });
+        }
+
+        // Update profile photo separately
+        const file = formData.get("file");
+
+        if (file instanceof File && file.size > 0) {
+            const photoFormData = new FormData();
+
+            photoFormData.append("file", file);
+
+            const photoResult = await updateMyProfile(photoFormData);
+
+            if (!photoResult?.success) {
+                return {
+                    success: false,
+                    partialSuccess: doctorDataUpdated,
+                    message: doctorDataUpdated
+                        ? "Doctor information updated, but profile photo upload failed."
+                        : photoResult?.message || "Profile photo upload failed.",
+                };
+            }
+
+            revalidateTag("doctors-list", { expire: 0 });
+            revalidateTag(`doctor-${id}`, { expire: 0 });
+            revalidateTag("doctors-page-1", { expire: 0 });
+            revalidateTag("doctors-search-all", { expire: 0 });
+            revalidateTag("user-info", { expire: 0 });
+        } else if (!doctorDataUpdated) {
+            return {
+                success: false,
+                message: "No changes to update.",
+            };
+        }
+
+        return {
+            success: true,
+            message: "Doctor profile updated successfully!",
+        };
+
+    } catch (error: unknown) {
+        console.error("Update doctor error:", error);
+
+        return {
+            success: false,
+            partialSuccess: doctorDataUpdated,
+            message:
+                process.env.NODE_ENV === "development" &&
+                    error instanceof Error
+                    ? error.message
+                    : "Something went wrong",
+        };
+    }
+}
+
+
 export async function resetPassword(_prevState: any, formData: FormData) {
     const isEmailReset = formData.get("isEmailReset") === "true";
     const email = formData.get("email") as string;
     const token = formData.get("token") as string;
-    
+
     // Build validation payload
     const validationPayload = {
         newPassword: formData.get("newPassword") as string,
@@ -243,7 +414,7 @@ export async function resetPassword(_prevState: any, formData: FormData) {
         }
 
         if (result.success) {
-            revalidateTag("user-info", { expire: 0 });            
+            revalidateTag("user-info", { expire: 0 });
         }
 
         return {
