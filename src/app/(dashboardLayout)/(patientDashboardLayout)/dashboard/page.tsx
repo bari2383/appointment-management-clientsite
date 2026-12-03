@@ -1,11 +1,18 @@
-import UnderConstructionPage from "@/components/shared/UnderConstruction";
+import { getDashboardMetaData } from "@/services/meta/metaManagement";
+import { IAdminDashboardMeta } from "../../../../../types/meta.interface";
 
 
-const PatientDashboardPage = () => {
+const PatientDashboardPage = async() => {
+
+    const result = await getDashboardMetaData();
+
+    const data: IAdminDashboardMeta = result.data;
+
+    console.log(data);
 
     return (
         <>
-            <div><UnderConstructionPage /></div>
+            <div></div>
         </>
     );
 };

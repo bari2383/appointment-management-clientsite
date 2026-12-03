@@ -57,7 +57,7 @@ export const getDefaultDashboardRoute = (role: UserRole): string => {
         return "/admin/dashboard"
     }
     if (role === "DOCTOR") {
-        return "/dashboard"
+        return "/doctor/dashboard"
     }
     if (role === "PATIENT") {
         return "/dashboard"

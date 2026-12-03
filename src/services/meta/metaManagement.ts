@@ -1,6 +1,14 @@
 import { serverFetch } from "@/lib/server-fetch";
-import { DashboardDateRange } from "../../../types/meta.interface";
 
+export type DashboardDateRange =
+    | "today"
+    | "last7Days"
+    | "last15Days"
+    | "last1Month"
+    | "last3Months"
+    | "last6Months"
+    | "last1Year"
+    | "all";
 
 export async function getDashboardMetaData(
     range: DashboardDateRange = "last1Month"
