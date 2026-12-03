@@ -11,7 +11,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { getInitials } from "@/lib/formatters";
-import { Clock, DollarSign, Eye, MapPin, Star } from "lucide-react";
+import { Clock, Banknote, Eye, MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import BookAppointmentDialog from "./BookAppointmentDialog";
@@ -76,9 +76,9 @@ export default function DoctorCard({ doctor }: DoctorCard) {
                             <span className="truncate text-xs font-medium">{doctor.experience} years experience</span>
                         </div>
                         <div className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-blue-100 bg-blue-50 px-2 py-1.5 text-blue-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
-                            <DollarSign className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                            <Banknote className="h-3.5 w-3.5 shrink-0 text-blue-600" />
                             <span className="text-sm font-semibold tabular-nums text-blue-700 dark:text-blue-300">
-                                ${doctor.appointmentFee}
+                                ৳{doctor.appointmentFee}
                             </span>
                         </div>
                     </div>

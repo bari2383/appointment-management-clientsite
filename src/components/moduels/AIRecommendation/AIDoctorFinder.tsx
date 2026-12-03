@@ -485,7 +485,7 @@ const AIDoctorSearch = () => {
                                                 </div>
 
                                                 <Link
-                                                    href={`/consultation/${doctor.id}`}
+                                                    href={`/consultation/doctor/${doctor.id}`}
                                                     onClick={closeModal}
                                                     className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
                                                 >

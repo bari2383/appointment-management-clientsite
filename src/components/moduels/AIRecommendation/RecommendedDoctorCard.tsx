@@ -124,7 +124,7 @@ const RecommendedDoctorCard = ({
                 </div>
 
                 <Link
-                    href={`/consultation/${doctor.id}`}
+                    href={`/consultation/doctor/${doctor.id}`}
                     className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                 >
                     View Doctor

@@ -371,7 +371,7 @@ export default function HomePage() {
                             style={{ animationDelay: "300ms" }}
                             className={`mt-7 flex w-full flex-col justify-center gap-3 sm:mt-8 sm:w-auto sm:flex-row ${enter}`}
                         >
-                            <PrimaryButton href="/doctors">
+                            <PrimaryButton href="/consultation">
                                 <Search className="size-4" />
                                 Find a Doctor
                             </PrimaryButton>
@@ -455,7 +455,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="mt-10 text-center">
-                        <SecondaryButton href="/doctors">
+                        <SecondaryButton href="/consultation">
                             View All Specialties
                             <ArrowRight className="size-4" />
                         </SecondaryButton>
@@ -804,7 +804,7 @@ export default function HomePage() {
 
                     <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
                         <Link
-                            href="/doctors"
+                            href="/consultation"
                             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-blue-500 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/40 active:translate-y-0"
                         >
                             <Search className="size-4" />

@@ -103,12 +103,12 @@ const AppointmentConfirmation = ({
 
     if (bookingSuccess) {
         return (
-            <div className="mx-auto max-w-2xl animate-in fade-in zoom-in-95 [animation-duration:400ms] motion-reduce:animate-none">
+            <div className="mx-auto max-w-2xl animate-in fade-in zoom-in-95 animation-duration-[400ms] motion-reduce:animate-none">
                 <Card className="gap-0 overflow-hidden rounded-2xl border-emerald-200 bg-emerald-50/70 py-0 shadow-[0_8px_30px_-12px_rgba(16,185,129,0.25)]">
                     <CardContent className="p-8 sm:p-12">
                         <div className="space-y-5 text-center">
                             <div className="flex justify-center">
-                                <CheckCircle2 className="size-16 rounded-full bg-emerald-100 p-3.5 text-emerald-600 ring-8 ring-emerald-50 animate-in zoom-in-50 [animation-duration:500ms] motion-reduce:animate-none" />
+                                <CheckCircle2 className="size-16 rounded-full bg-emerald-100 p-3.5 text-emerald-600 ring-8 ring-emerald-50 animate-in zoom-in-50 animation-duration-[500ms] motion-reduce:animate-none" />
                             </div>
                             <div>
                                 <h2 className="text-2xl font-semibold tracking-tight text-emerald-900 sm:text-3xl">
@@ -129,7 +129,7 @@ const AppointmentConfirmation = ({
     }
 
     return (
-        <div className="mx-auto max-w-4xl space-y-8 animate-in fade-in slide-in-from-bottom-2 [animation-duration:500ms] motion-reduce:animate-none">
+        <div className="mx-auto max-w-4xl space-y-8 animate-in fade-in slide-in-from-bottom-2 animation-duration-[500ms] motion-reduce:animate-none">
             {/* Header */}
             <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[32px] sm:leading-tight">
@@ -240,7 +240,7 @@ const AppointmentConfirmation = ({
                                     Consultation Fee
                                 </span>
                                 <span className="text-2xl font-semibold tabular-nums tracking-tight text-blue-600">
-                                    ${doctor.appointmentFee}
+                                    <span className="text-xl font-extrabold">৳</span> {doctor.appointmentFee}
                                 </span>
                             </div>
                         </div>

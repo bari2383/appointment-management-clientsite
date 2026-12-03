@@ -73,7 +73,7 @@ export const doctorsColumns: Column<IDoctor>[] = [
     header: "Fee",
     accessor: (doctor) => (
       <span className="text-sm font-semibold text-green-600">
-        ${doctor.appointmentFee}
+        ৳{doctor.appointmentFee}
       </span>
     ),
     sortKey: "appointmentFee"
