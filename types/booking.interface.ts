@@ -1,6 +1,8 @@
 export interface IBookingStatus {
     isBlocked: boolean;
     failedAttempts: number;
+    isFinalBlocked: boolean;
+    restrictionReason: "BOOKING_COOLDOWN" | "PAYMENT_PENALTY" | null;
     remainingAttempts: number;
     blockedUntil: string | null;
     hasUnpaidAppointment: boolean;

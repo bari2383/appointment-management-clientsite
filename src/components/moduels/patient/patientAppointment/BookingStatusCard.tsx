@@ -35,6 +35,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
     const [now, setNow] = useState<number | null>(null);
 
     const isBlocked = status?.isBlocked ?? false;
+    const isFinalBlocked = status?.isFinalBlocked ?? false;
     const isPending = status?.hasUnpaidAppointment ?? false;
     const canBook = status?.canBook ?? false;
 
@@ -42,6 +43,15 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
     const unpaidCount = status?.unpaidCount ?? 0;
     const availableSlots = status?.availableBookingSlots ?? 0;
 
+    // Calculate total incomplete booking attempts
+    const usedAttempts = isFinalBlocked
+        ? MAX_ATTEMPTS
+        : Math.min(MAX_ATTEMPTS, Math.max(0, failedAttempts + unpaidCount));
+
+    const isLimitReached = usedAttempts >= MAX_ATTEMPTS;
+    const isFinalWarning = usedAttempts === MAX_ATTEMPTS - 1;
+
+    // Determine active countdown deadline
     const deadline = isBlocked
         ? status?.blockedUntil
         : isPending
@@ -54,8 +64,8 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
 
     const remainingTime =
         deadlineTime !== null &&
-            Number.isFinite(deadlineTime) &&
-            now !== null
+        Number.isFinite(deadlineTime) &&
+        now !== null
             ? Math.max(0, deadlineTime - now)
             : null;
 
@@ -64,6 +74,8 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
     // Live countdown
     useEffect(() => {
         if (!deadline) return;
+
+        setNow(Date.now());
 
         const timer = window.setInterval(() => {
             setNow(Date.now());
@@ -81,14 +93,14 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
 
     // Synchronize booking status
     useEffect(() => {
-        if (!isBlocked && !isPending) return;
+        if (!isBlocked && !isPending && failedAttempts === 0) return;
 
         const timer = window.setInterval(() => {
             router.refresh();
         }, 15000);
 
         return () => window.clearInterval(timer);
-    }, [isBlocked, isPending, router]);
+    }, [isBlocked, isPending, failedAttempts, router]);
 
     // Error state
     if (!status) {
@@ -102,6 +114,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                 </div>
 
                 <button
+                    type="button"
                     onClick={() => router.refresh()}
                     className="text-sm font-medium text-blue-600 hover:underline"
                 >
@@ -111,14 +124,16 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
         );
     }
 
+    // Status icon
     const StatusIcon = isBlocked
         ? ShieldAlert
-        : isPending
-            ? Clock
-            : canBook
-                ? ShieldCheck
-                : AlertCircle;
+        : !canBook
+            ? AlertCircle
+            : isPending
+                ? Clock
+                : ShieldCheck;
 
+    // Status label
     const statusLabel = isBlocked
         ? "Restricted"
         : !canBook
@@ -127,26 +142,42 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                 ? "Payment Pending"
                 : "Eligible to Book";
 
+    // Status badge color
     const statusClass = isBlocked || !canBook
         ? "border-red-200 bg-red-50 text-red-700"
         : isPending
             ? "border-amber-200 bg-amber-50 text-amber-700"
             : "border-emerald-200 bg-emerald-50 text-emerald-700";
 
+    // Progress bar color
+    const progressClass = isLimitReached
+        ? "bg-red-500"
+        : isFinalWarning
+            ? "bg-amber-500"
+            : "bg-blue-500";
+
+    const progressTextClass = isLimitReached
+        ? "text-red-600"
+        : isFinalWarning
+            ? "text-amber-600"
+            : "text-slate-700";
+
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
             {/* Header */}
             <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 sm:p-5">
+
                 {/* Header Information */}
-                <div className="flex min-w-0 flex-2 items-center gap-3">
+                <div className="flex min-w-0 basis-full items-center gap-3 lg:flex-2 lg:basis-0">
                     <div
-                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${isBlocked || !canBook
+                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${
+                            isBlocked || !canBook
                                 ? "bg-red-50 text-red-600"
                                 : isPending
                                     ? "bg-amber-50 text-amber-600"
                                     : "bg-blue-50 text-blue-600"
-                            }`}
+                        }`}
                     >
                         <StatusIcon className="size-6" strokeWidth={1.8} />
                     </div>
@@ -172,7 +203,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                 </div>
 
                 {/* Available Bookings */}
-                <div className="min-w-32 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                <div className="min-w-0 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
                     <p className="text-xs font-medium text-slate-500">
                         Available Bookings
                     </p>
@@ -183,7 +214,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                 </div>
 
                 {/* Payment Time Limit */}
-                <div className="min-w-32 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                <div className="min-w-0 flex-1 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
                     <p className="text-xs font-medium text-slate-500">
                         Payment Time Limit
                     </p>
@@ -197,33 +228,43 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                 </div>
             </div>
 
-            <div className="space-y-5 p-5">
+            <div className="space-y-5 p-4 sm:p-5">
+
                 {/* Attempt Progress */}
                 <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-medium">
+                    <div className="flex items-center justify-between gap-3 text-xs font-medium">
                         <span className="text-slate-500">
                             Incomplete Booking Limit
                         </span>
 
-                        <span className="text-slate-700">
-                            {failedAttempts} of {MAX_ATTEMPTS} used
+                        <span
+                            className={`font-semibold tabular-nums ${progressTextClass}`}
+                        >
+                            {usedAttempts} of {MAX_ATTEMPTS} used
                         </span>
                     </div>
 
-                    <div className="flex gap-1.5" aria-hidden="true">
-                        {Array.from({ length: MAX_ATTEMPTS }, (_, index) => (
-                            <div
-                                key={index}
-                                className={`h-2 flex-1 rounded-full transition-colors duration-300 ${index < failedAttempts
-                                    ? isBlocked
-                                        ? "bg-red-500"
-                                        : failedAttempts >= 3
-                                            ? "bg-amber-500"
-                                            : "bg-blue-500"
-                                    : "bg-slate-100"
+                    <div
+                        className="flex gap-1.5"
+                        role="progressbar"
+                        aria-label="Incomplete booking limit"
+                        aria-valuemin={0}
+                        aria-valuemax={MAX_ATTEMPTS}
+                        aria-valuenow={usedAttempts}
+                    >
+                        {Array.from(
+                            { length: MAX_ATTEMPTS },
+                            (_, index) => (
+                                <div
+                                    key={index}
+                                    className={`h-2 flex-1 rounded-full transition-colors duration-500 ${
+                                        index < usedAttempts
+                                            ? progressClass
+                                            : "bg-slate-100"
                                     }`}
-                            />
-                        ))}
+                                />
+                            )
+                        )}
                     </div>
                 </div>
 
@@ -239,9 +280,11 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                                 </h3>
 
                                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-red-700">
-                                    {failedAttempts >= MAX_ATTEMPTS
+                                    {isFinalBlocked
                                         ? "You have reached the maximum number of incomplete bookings. Your booking access has been restricted for 24 hours."
-                                        : "Your booking access is temporarily restricted due to an incomplete payment. Please try again after the countdown ends."}
+                                        : status.restrictionReason === "BOOKING_COOLDOWN"
+                                            ? "Please wait until the countdown ends before booking another appointment."
+                                            : "Your booking access is temporarily restricted due to an incomplete payment. Please try again after the countdown ends."}
                                 </p>
 
                                 {isPending && (
@@ -253,6 +296,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                             </div>
                         </div>
 
+                        {/* Restriction Countdown */}
                         <div className="shrink-0 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-center">
                             <p className="text-[10px] font-medium uppercase tracking-wider text-red-500">
                                 Access resumes in
@@ -266,8 +310,9 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                         </div>
                     </div>
 
-                    /* Pending Payment Warning */
                 ) : isPending ? (
+
+                    /* Pending Payment Warning */
                     <div className="flex flex-col justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
                         <div className="flex items-start gap-3">
                             <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-600" />
@@ -282,18 +327,20 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-amber-700">
                                     {isExpired
                                         ? "Your payment deadline has ended. We are updating your appointment status."
-                                        : `You have ${unpaidCount} unpaid ${unpaidCount === 1
-                                            ? "appointment"
-                                            : "appointments"
+                                        : `You have ${unpaidCount} unpaid ${
+                                            unpaidCount === 1
+                                                ? "appointment"
+                                                : "appointments"
                                         }. Please complete your pending payments before they expire.`}
                                 </p>
 
-                                {/* Booking Availability Message */}
+                                {/* Booking Availability */}
                                 <div
-                                    className={`mt-2.5 flex items-center gap-1.5 text-xs font-semibold ${canBook
-                                        ? "text-emerald-700"
-                                        : "text-red-600"
-                                        }`}
+                                    className={`mt-2.5 flex items-center gap-1.5 text-xs font-semibold ${
+                                        canBook
+                                            ? "text-emerald-700"
+                                            : "text-red-600"
+                                    }`}
                                 >
                                     {canBook ? (
                                         <>
@@ -311,14 +358,15 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                                             <LockKeyhole className="size-3.5 shrink-0" />
 
                                             <span>
-                                                You have reached the maximum booking limit.
-                                                Please complete your pending payments.
+                                                You have reached the maximum booking
+                                                limit. Please complete your pending
+                                                payments.
                                             </span>
                                         </>
                                     )}
                                 </div>
 
-                                {failedAttempts >= MAX_ATTEMPTS - 1 && (
+                                {isFinalWarning && (
                                     <p className="mt-2 text-xs font-medium text-red-600">
                                         Warning: Another incomplete booking will
                                         trigger a 24-hour booking restriction.
@@ -341,13 +389,15 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                         </div>
                     </div>
 
-                    /* General Booking Policy */
                 ) : (
+
+                    /* General Booking Policy */
                     <div
-                        className={`flex items-start gap-3 rounded-xl border p-4 ${failedAttempts >= 3 || !canBook
-                            ? "border-amber-200 bg-amber-50 text-amber-700"
-                            : "border-blue-100 bg-blue-50/60 text-blue-700"
-                            }`}
+                        className={`flex items-start gap-3 rounded-xl border p-4 ${
+                            isFinalWarning || !canBook
+                                ? "border-amber-200 bg-amber-50 text-amber-700"
+                                : "border-blue-100 bg-blue-50/60 text-blue-700"
+                        }`}
                     >
                         <Info className="mt-0.5 size-5 shrink-0" />
 
@@ -355,7 +405,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                             <h3 className="text-sm font-semibold">
                                 {!canBook
                                     ? "Booking Limit Reached"
-                                    : failedAttempts >= 3
+                                    : isFinalWarning
                                         ? "Final Booking Warning"
                                         : "Booking Policy"}
                             </h3>
@@ -363,7 +413,7 @@ const BookingStatusCard = ({ status }: BookingStatusCardProps) => {
                             <p className="mt-1 text-xs leading-relaxed">
                                 {!canBook
                                     ? "You are currently unable to create another appointment. Please try again when your booking access becomes available."
-                                    : failedAttempts >= 3
+                                    : isFinalWarning
                                         ? "One more incomplete booking will restrict your booking access for 24 hours."
                                         : "Incomplete bookings may result in temporary booking restrictions. Four incomplete bookings within 24 hours will trigger a 24-hour restriction. Please complete your payments on time."}
                             </p>
