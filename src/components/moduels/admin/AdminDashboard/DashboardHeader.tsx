@@ -30,10 +30,10 @@ const DashboardHeader = ({ adminName }: DashboardHeaderProps) => {
 
             <div className="flex flex-wrap items-center gap-2">
                 <Link
-                    href="/admin/dashboard/appointments-management"
+                    href="/admin/dashboard/patients-management"
                     className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
                 >
-                    Appointments
+                    Manage Patients
                 </Link>
                 <Link
                     href="/admin/dashboard/doctors-management"

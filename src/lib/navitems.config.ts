@@ -60,12 +60,12 @@ export const adminNavItems: NavSection[] = [
     {
         title: "HealthCare Management",
         items: [
-            {
-                title: "Appointments",
-                href: "/admin/dashboard/appointments-management",
-                icon: "Calendar",
-                roles: ['ADMIN'],
-            },
+            // {
+            //     title: "Appointments",
+            //     href: "/admin/dashboard/appointments-management",
+            //     icon: "Calendar",
+            //     roles: ['ADMIN'],
+            // },
             {
                 title: "Specialities",
                 href: "/admin/dashboard/spcecialities-management",

@@ -38,7 +38,7 @@ const RecentAppointments = ({
         <SectionCard
             title="Recent Appointments"
             description="Latest bookings across the platform"
-            action={{ label: "View all", href: "/admin/dashboard/appointments-management" }}
+            // action={{ label: "View all", href: "/admin/dashboard/appointments-management" }}
             contentClassName="p-0"
         >
             {rows.length === 0 ? (
