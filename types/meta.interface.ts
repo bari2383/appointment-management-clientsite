@@ -1,6 +1,7 @@
 export interface IBarChartData {
     month: Date | string;
     count: number;
+    label: string;
 }
 
 export interface IPieChartData {
@@ -35,11 +36,112 @@ export interface IDoctorDashboardMeta {
     formattedAppointmentStatusDistribution: IPieChartData[];
 }
 
-export interface IPatientDashboardMeta {
-    appointmentCount: number;
-    prescriptionCount: number;
-    reviewCount: number;
-    formattedAppointmentStatusDistribution: IPieChartData[];
+export interface IPatientProfile {
+    id: string;
+    name: string;
+    email: string;
+    profilePhoto: string | null;
 }
 
+export interface IDashboardDoctor {
+    id: string;
+    name: string;
+    profilePhoto: string | null;
+    designation: string;
+    appointmentFee: number;
+}
+
+export interface IDashboardPatient {
+    id: string;
+    name: string;
+    profilePhoto: string | null;
+}
+
+export interface IDashboardSchedule {
+    id: string;
+    startDateTime: string;
+    endDateTime: string;
+}
+
+export interface IDashboardAppointment {
+    id: string;
+    status: "SCHEDULE" | "INPROGRESS" | "COMPLETED" | "CANCELLED";
+    paymentStatus: "Paid" | "Unpaid" | "Refunded";
+    createdAt: string;
+    schedule: IDashboardSchedule;
+    doctor: IDashboardDoctor;
+    patient: IDashboardPatient;
+}
+
+export interface IPieChartData {
+    status: string;
+    count: number;
+}
+
+
+export interface IMonthlySpendingData {
+    month: string;
+    label: string;
+    amount: number;
+}
+
+export interface IPaymentStatusDistribution {
+    status: "Paid" | "Unpaid" | "Refunded";
+    count: number;
+    amount: number;
+}
+
+export interface IFinancialSummary {
+    paymentCount: number;
+    paidPaymentCount: number;
+    unpaidPaymentCount: number;
+    refundedPaymentCount: number;
+    totalRevenueAmount: number;
+    unpaidAmount: number;
+    refundedAmount: number;
+    averagePaidPaymentAmount: number;
+    formattedPaymentStatusDistribution: IPaymentStatusDistribution[];
+}
+
+// ============================================
+// PATIENT DASHBOARD META
+// ============================================
+
+export interface IPatientDashboardMeta {
+    // Patient profile
+    patientProfile: IPatientProfile;
+
+    // Appointment statistics
+    appointmentCount: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    scheduledAppointments: number;
+    inProgressAppointments: number;
+    upcomingAppointmentCount: number;
+    completionRate: number;
+
+    // Medical records
+    prescriptionCount: number;
+    reviewCount: number;
+
+    // Appointment details
+    nextAppointment: IDashboardAppointment | null;
+    recentAppointments: IDashboardAppointment[];
+
+    // Appointment charts
+    formattedAppointmentStatusDistribution: IPieChartData[];
+    barChartData: IBarChartData[];
+
+    // Payment statistics
+    paymentCount: number;
+    totalSpent: number;
+    totalRefunded: number;
+    unpaidAmount: number;
+
+    // Financial summary
+    financialSummary: IFinancialSummary;
+
+    // Spending chart
+    monthlySpendingData: IMonthlySpendingData[];
+}
 export type IDashboardMeta = IAdminDashboardMeta | IDoctorDashboardMeta | IPatientDashboardMeta;
