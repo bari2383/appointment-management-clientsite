@@ -144,4 +144,62 @@ export interface IPatientDashboardMeta {
     // Spending chart
     monthlySpendingData: IMonthlySpendingData[];
 }
+
+export interface IDoctorProfile {
+    id: string;
+    name: string;
+    email: string;
+    profilePhoto: string | null;
+    designation: string;
+    experience: number;
+    appointmentFee: number;
+    averageRating: number;
+}
+
+export interface IMonthlyRevenueData {
+    month: string;
+    label: string;
+    amount: number;
+}
+
+export interface IDoctorDashboardMeta {
+    doctorProfile: IDoctorProfile;
+
+    patientCount: number;
+    reviewCount: number;
+    averageRating: number;
+    prescriptionCount: number;
+
+    totalScheduleCount: number;
+    availableScheduleCount: number;
+
+    appointmentCount: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    scheduledAppointments: number;
+    inProgressAppointments: number;
+    upcomingAppointmentCount: number;
+    completionRate: number;
+
+    nextAppointment: IDashboardAppointment | null;
+    recentAppointments: IDashboardAppointment[];
+
+    formattedAppointmentStatusDistribution: IPieChartData[];
+    barChartData: IBarChartData[];
+
+    paymentCount: number;
+
+    totalRevenue: {
+        _sum: {
+            amount: number | null;
+        };
+    };
+
+    totalRevenueAmount: number;
+    financialSummary: IFinancialSummary;
+    monthlyRevenueData: IMonthlyRevenueData[];
+}
+
+
+
 export type IDashboardMeta = IAdminDashboardMeta | IDoctorDashboardMeta | IPatientDashboardMeta;
